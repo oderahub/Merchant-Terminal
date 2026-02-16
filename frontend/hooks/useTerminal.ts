@@ -20,26 +20,40 @@ export function useTerminal() {
   }, []);
 
   useEffect(() => {
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || window.location.origin;
-    const wsProtocol = baseUrl.startsWith('https') ? 'wss' : 'ws';
-    const wsUrl = `${wsProtocol}://${baseUrl.replace(/^https?:\/\//, '')}/ws`;
+    let ws: WebSocket | null = null;
+    let reconnectTimeout: NodeJS.Timeout;
 
-    const ws = new WebSocket(wsUrl);
+    const connect = () => {
+      // Default to localhost:3000 for local dev if env is missing
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+      const wsProtocol = baseUrl.startsWith('https') ? 'wss' : 'ws';
+      const wsUrl = `${wsProtocol}://${baseUrl.replace(/^https?:\/\//, '')}/ws`;
 
-    ws.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        addLog(data.message, data.type || 'info');
-      } catch {
-        addLog(event.data, 'info');
-      }
+      ws = new WebSocket(wsUrl);
+
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          addLog(data.message, data.type || 'info');
+        } catch {
+          addLog(event.data, 'info');
+        }
+      };
+
+      ws.onopen = () => addLog('Terminal Link Established.', 'system');
+      ws.onerror = () => addLog('Terminal Link Error. Retrying...', 'error');
+      ws.onclose = () => {
+        addLog('Terminal Link Closed. Reconnecting in 2s...', 'system');
+        reconnectTimeout = setTimeout(connect, 2000);
+      };
     };
 
-    ws.onopen = () => addLog('Terminal Link Established.', 'system');
-    ws.onerror = () => addLog('Terminal Link Error.', 'error');
-    ws.onclose = () => addLog('Terminal Link Closed.', 'system');
+    connect();
 
-    return () => ws.close();
+    return () => {
+      if (ws) ws.close();
+      clearTimeout(reconnectTimeout);
+    };
   }, [addLog]);
 
   return { logs, addLog };

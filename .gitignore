@@ -7,3 +7,9 @@ ledger.json
 frontend/node_modules/
 frontend/.next/
 .vercel/
+
+# Ignored due to user request (debug/demo artifacts)
+DEMO_SCRIPT.md
+scripts/check-balance.js
+scripts/debug-*.js
+scripts/test-viem-key.js

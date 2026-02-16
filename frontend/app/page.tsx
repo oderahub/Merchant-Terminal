@@ -268,7 +268,27 @@ export default function ProcurementTerminal() {
                   }`}
                 >
                   <span className="opacity-30 mr-3 text-[9px] tabular-nums">[{log.ts}]</span>
-                  {log.message}
+                  {(() => {
+                    // Helper to make URLs clickable
+                    const parts = log.message.split(/(https?:\/\/[^\s]+)/g);
+                    return parts.map((part, j) => {
+                      if (part.match(/https?:\/\/[^\s]+/)) {
+                        const isTx = part.includes('basescan.org/tx');
+                        return (
+                          <a
+                            key={j}
+                            href={part}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`underline hover:text-white ${isTx ? 'font-bold bg-white/10 px-1 rounded mx-1' : ''}`}
+                          >
+                            {isTx ? 'VIEW PROOF ↗' : part}
+                          </a>
+                        );
+                      }
+                      return <span key={j}>{part}</span>;
+                    });
+                  })()}
                 </div>
               );
             })}

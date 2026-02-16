@@ -18,7 +18,7 @@ const config = {
   usdcAddress: process.env.USDC_ADDRESS || "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 
   // Platform wallet (EVM)
-  platformAddress: process.env.PLATFORM_ADDRESS || "0x742d35Cc6634C0532925a3b844Bc9E7595f2bD51",
+  platformAddress: process.env.PLATFORM_ADDRESS || "0x742D35Cc6634c0532925A3B844bC9e7595f2bd51",
   platformPrivateKey: process.env.PLATFORM_PRIVATE_KEY || "",
 
   // Agent wallet (CDP-style)

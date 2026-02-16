@@ -22,7 +22,7 @@ const SKILLS = [
       "and demand forecasting signals. " +
       "The foundation data layer for any procurement intelligence report.",
     category: "data-intelligence",
-    price: "5000000", // 5.00 USDC
+    price: "500000", // 0.50 USDC
     asset: "USDC",
     preview:
       "Free preview: Market data available for 47 product categories. " +
@@ -89,7 +89,7 @@ const SKILLS = [
       "and early warning signals for supply chain disruptions. " +
       "Premium intelligence for procurement decision-making.",
     category: "ai-intelligence",
-    price: "3000000", // 3.00 USDC
+    price: "300000", // 0.30 USDC
     asset: "USDC",
     preview:
       "Free preview: Sentiment tracking active across 2,400+ sources. " +
@@ -156,7 +156,7 @@ const SKILLS = [
       "Implements autonomous tool chaining — this agent hires other agents. " +
       "Returns actionable recommendations with ROI projections.",
     category: "orchestration",
-    price: "8000000", // 8.00 USDC
+    price: "700000", // 0.70 USDC
     asset: "USDC",
     preview:
       "Free preview: Orchestrator ready. Submit a procurement query to receive " +

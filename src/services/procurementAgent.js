@@ -17,6 +17,10 @@ import log from "../utils/logger.js";
 import config from "../config.js";
 import { getSkill } from "./skills.js";
 import { BITEMockup } from "@skalenetwork/bite";
+import dotenv from "dotenv";
+
+// Force load .env to ensure keys are available
+dotenv.config();
 
 /**
  * Convert a string to hex for BITE SDK (requires hex input)
@@ -50,13 +54,21 @@ let x402Initialized = false;
 async function initX402Client() {
     if (x402Initialized) return;
 
-    const privateKey = process.env.EVM_PRIVATE_KEY;
+    let privateKey = process.env.EVM_PRIVATE_KEY;
     if (!privateKey) {
         log.error("x402", "EVM_PRIVATE_KEY not set — agent cannot make real payments");
-        log.info("x402", "Set EVM_PRIVATE_KEY in .env to enable on-chain USDC transfers");
+        log.info("x402", "Please check your .env file and restart the server.");
         log.info("x402", "Falling back to simulated payment mode");
         return;
     }
+
+    // Ensure 0x prefix
+    if (!privateKey.startsWith("0x")) {
+        log.info("x402", "Auto-correcting private key format (adding 0x prefix)");
+        privateKey = "0x" + privateKey;
+    }
+
+    log.success("x402", "Private key detected. Initializing real on-chain payment client...");
 
     try {
         // Dynamic imports to handle ESM modules
@@ -295,11 +307,11 @@ export async function runProcurementAgent(baseUrl) {
     await sleep(400);
 
     log.agent("BUDGET", `[AGENT] Planning tool chain for procurement report...`);
-    log.info("BUDGET", `[AGENT] Tool A: Market Data Aggregator — 5.00 USDC`);
-    log.info("BUDGET", `[AGENT] Tool B: Sentiment Analysis Engine — 3.00 USDC`);
-    log.info("BUDGET", `[AGENT] Tool C: Procurement Orchestrator — 8.00 USDC`);
+    log.info("BUDGET", `[AGENT] Tool A: Market Data Aggregator — 0.50 USDC`);
+    log.info("BUDGET", `[AGENT] Tool B: Sentiment Analysis Engine — 0.30 USDC`);
+    log.info("BUDGET", `[AGENT] Tool C: Procurement Orchestrator — 0.70 USDC`);
     log.info("BUDGET", `[AGENT] ────────────────────────────────────────`);
-    log.info("BUDGET", `[AGENT] Estimated Total COGS: 16.00 USDC`);
+    log.info("BUDGET", `[AGENT] Estimated Total COGS: 1.50 USDC`);
     log.info("BUDGET", `[AGENT] Client charge: 20.00 USDC`);
     log.info("BUDGET", `[AGENT] Projected margin: 20.0%`);
     log.success("BUDGET", `[AGENT] ✅ Budget approved. Proceeding with tool chain.`);
@@ -313,7 +325,7 @@ export async function runProcurementAgent(baseUrl) {
     // Tool A: Market Data
     log.agent("COMMERCE", "");
     log.agent("COMMERCE", "▸ TOOL A: Market Data Aggregator");
-    const resultA = await callToolWithPayment("market-data", "Market Data Aggregator", 5.0, baseUrl);
+    const resultA = await callToolWithPayment("market-data", "Market Data Aggregator", 0.5, baseUrl);
     if (resultA.success) {
         toolResults.push(resultA);
         totalSpend += resultA.cost;
@@ -325,7 +337,7 @@ export async function runProcurementAgent(baseUrl) {
     // Tool B: Sentiment Analysis
     log.agent("COMMERCE", "");
     log.agent("COMMERCE", "▸ TOOL B: Sentiment Analysis Engine");
-    const resultB = await callToolWithPayment("sentiment-analysis", "Sentiment Analysis Engine", 3.0, baseUrl);
+    const resultB = await callToolWithPayment("sentiment-analysis", "Sentiment Analysis Engine", 0.3, baseUrl);
     if (resultB.success) {
         toolResults.push(resultB);
         totalSpend += resultB.cost;
@@ -337,7 +349,7 @@ export async function runProcurementAgent(baseUrl) {
     // Tool C: Procurement Orchestrator
     log.agent("COMMERCE", "");
     log.agent("COMMERCE", "▸ TOOL C: Procurement Orchestrator");
-    const resultC = await callToolWithPayment("procurement-orchestrator", "Procurement Orchestrator", 8.0, baseUrl);
+    const resultC = await callToolWithPayment("procurement-orchestrator", "Procurement Orchestrator", 0.7, baseUrl);
     if (resultC.success) {
         toolResults.push(resultC);
         totalSpend += resultC.cost;

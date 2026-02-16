@@ -30,6 +30,7 @@ app.use(express.json());
 // Logging middleware
 app.use((req, res, next) => {
   if (req.path === '/health') return next();
+  if (req.path === '/agent/balance') return next(); // Silence annoying poll logs
   log.info("HTTP", `${req.method} ${req.path}`);
   next();
 });
